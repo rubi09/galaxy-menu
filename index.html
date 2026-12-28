@@ -113,7 +113,7 @@ header{position:fixed;left:calc(20px + env(safe-area-inset-left));top:calc(26px 
 @media(min-width:760px){#go{left:120px;top:100px}}
 </style>
 <section id="rec" hidden aria-label="自由な記録"><div class="in"><h1>記録</h1><input type="date" id="rday" aria-label="いつの記録か"><textarea id="rtext" maxlength="200" placeholder="なんでも自由に。例：古典のテスト勉強、模試の直し" aria-label="記録の内容"></textarea><div id="knd" role="group" aria-label="科目"></div><form id="subf" hidden><input type="text" id="subn" maxlength="12" placeholder="科目の名前" aria-label="足す科目の名前" autocomplete="off" enterkeyhint="done"><button>足す</button></form><div id="mins"><button class="pm" data-m="-10" aria-label="10分へらす">−</button><b id="mval" aria-live="polite"></b><button class="pm" data-m="10" aria-label="10分ふやす">＋</button></div><div id="quick"><button data-m="30">＋30分</button><button data-m="60">＋1時間</button><button data-m="0">0に戻す</button></div><button id="put">記録する</button><button class="mid" id="put_go">この科目でスタートしてはかる</button><h2 id="rh"></h2><div id="rlist" aria-live="polite"></div></div><button id="ok_">閉じる</button></section>
-<script src="sync.js?v=2"></script>
+<script src="sync.js?v=3"></script>
 <script>
 {
 const DAY = 86400000, dayAt = (y, m, d) => Date.UTC(y, m - 1, d) / DAY, partsOf = day => { const d = new Date(day * DAY); return { month: d.getUTCMonth() + 1, n: d.getUTCDate(), weekday: d.getUTCDay() }; };
@@ -158,7 +158,7 @@ const lookOf = d => { const n = ((d - EPOCH) % 840 + 840) % 840; return { paint:
 const menuFor = d => { const plan = menuOf(d), e = book.get(d); return [...plan, ...(e ? e.items.filter(m => e.done.includes(m.id) && !plan.some(q => q.id === m.id)).map(m => ({ ...m, note: m.time })) : [])]; };
 let day = today(), menu = menuOf(day), look = lookOf(day), done = new Set();
 // homework: 1 entry each. A weekly one comes back 7 days later; ticks = { the due day: the day it was done }
-const CLASS0 = [["数学", null, "math"], ["英語", null, "eng"], ["国語", null, "other"], ["理科", null, "sci"], ["社会", null, "other"], ["塾", null, "other"], ["学校", null, "other"], ["ほか", null, "other"]]; let CLASSES = plan_.c ?? CLASS0; const works = new Map();
+const CLASS0 = GX.CLASS0; let CLASSES = plan_.c ?? CLASS0; const works = new Map();
 const work_ = o => o && typeof o.hw === "string" && Number.isInteger(o.due) && CLASSES[o.cls] ? { hw: o.hw, cls: o.cls, text: String(o.text ?? "").slice(0, 80), due: o.due, weekly: !!o.weekly, gone: !!o.gone, ticks: Object.fromEntries(Object.entries(o.ticks ?? {}).filter(([k, v]) => +k && Number.isInteger(v))), at: +o.at || 0 } : null;
 try { for (const o of JSON.parse(localStorage.getItem("galaxy-hw")) || []) { const e = work_(o); if (e) works.set(e.hw, { ...e, dirty: !!o.dirty }); } } catch {}
 // a menu item that finishes a homework ticks it too; such a tick does not count twice
@@ -342,7 +342,8 @@ function fit() {
 function loop(t) { if (!$("#log").hidden || !$("#shelf").hidden || !$("#hw").hidden) { last = t; requestAnimationFrame(loop); return; } let dt = Math.min(.05, (t - last) / 1000 || .016); last = t; lapse = dt; for (let i = 0; i < 2; i++) step(dt / 2); paint(); requestAnimationFrame(loop); }
 // ---- shards: 1 for each finished item. Nothing extra is stored: jars, ranks and figures all come from the record
 const monday = d => d - (partsOf(d).weekday + 6) % 7, WEEK0 = monday(today()), FIG0 = monday(EPOCH), isWide = () => innerWidth >= 760;
-const subjectOf = m => m.k ? m.k : /地理|文化|日本史|世界史|歴史/.test(m.name) ? "other" : /数学|数[ⅠⅡⅢABC1-3I]|算数|計算|確率|図形|関数|積分|微分|ベクトル/.test(m.name) ? "math" : /英|単語|リスニング|TOEIC/i.test(m.name) && !/古/.test(m.name) ? "eng" : /理科|理系|物理|化学|生物|地学|力学|電磁|有機|無機/.test(m.name) ? "sci" : "other";
+const subsOf = p => [...(p.s ?? GX.SUBJ0), ["ほか", "other"]]; let SUBJECTS = subsOf(plan_); const ownKind = m => { let best = null; for (const q of plan_.s ?? []) if (m.name.includes(q[0]) && q[0].length > (best?.[0].length ?? 0)) best = q; return best?.[1]; };
+const subjectOf = m => m.k ? m.k : ownKind(m) ? ownKind(m) : /地理|文化|日本史|世界史|歴史/.test(m.name) ? "other" : /数学|数[ⅠⅡⅢABC1-3I]|算数|計算|確率|図形|関数|積分|微分|ベクトル/.test(m.name) ? "math" : /英|単語|リスニング|TOEIC/i.test(m.name) && !/古/.test(m.name) ? "eng" : /理科|理系|物理|化学|生物|地学|力学|電磁|有機|無機/.test(m.name) ? "sci" : "other";
 const hoursOf = t => { const h = /([\d.]+)h/.exec(t), m = /(\d+)(?:〜(\d+))?分/.exec(t); return h ? +h[1] : m ? (+m[1] + +(m[2] ?? m[1])) / 120 : .6; };
 // what a shard looks like: by the item, for math and science by the week's topic too, another one each day
 const POOLS = {
@@ -623,7 +624,7 @@ const tint = k => ({ math: "#8FC4FF", eng: "#FFD65C", sci: "#7FE3AD", other: "#F
 const nextClass = i => { const t = today(), n = CLASSES[i][1]; return n === null ? t + 7 : t + ((n - partsOf(t).weekday + 6) % 7) + 1; };
 const open_hw = () => [...works.values()].filter(w => !w.gone).map(w => ({ w, due: occ(w), on: w.ticks[occ(w)] })).filter(q => !q.on || q.due >= today() || q.on >= today()).sort((a, b) => a.due - b.due || a.w.cls - b.w.cls || a.w.at - b.w.at);
 function badge() { const left = open_hw().filter(q => !q.on), first = left[0]; $("#todo").textContent = first ? `しめきり ${left.length}` : "しめきり"; $("#todo").style.color = first && first.due <= today() + 1 ? "var(--sun)" : ""; document.querySelector(".tabs [data-v=hw]").textContent = left.length ? `しめきり ${left.length}` : "しめきり"; $("#bar [data-t=plan]").classList.toggle("soon", !!first && first.due <= today() + 1); $("#todo").setAttribute("aria-label", first ? `しめきり、残り${left.length}つ、いちばん近いのは${dateText(first.due)}まで` : "しめきり"); }
-function choose(i) { cls = i; $("#cls").innerHTML = CLASSES.map(([name, , k], q) => `<button type="button" data-c="${q}" aria-pressed="${q === i}" style="--c:${tint(k)}">${esc(name).replace(" ", "<br>")}</button>`).join(""); $("#due").value = iso(nextClass(i)); }
+function choose(i) { cls = i; if (CLASSES[cls]?.[3]) i = cls = Math.max(0, CLASSES.findIndex(q => !q[3])); $("#cls").innerHTML = CLASSES.map(([name, , k, off], q) => off || !name ? "" : `<button type="button" data-c="${q}" aria-pressed="${q === i}" style="--c:${tint(k)}">${esc(name).replace(" ", "<br>")}</button>`).join(""); $("#due").value = iso(nextClass(i)); }
 let ed = null, edAt = 0;
 const edit = (w, due) => `<form class="ed" data-due="${due}"><input type="text" class="et" maxlength="80" value="${esc(w.text)}" aria-label="内容" autocomplete="off" enterkeyhint="done"><label class="ro">しめきり<input type="date" class="eu" value="${iso(due)}"></label><label class="ro">毎週くり返す<input type="checkbox" role="switch" class="ew" ${w.weekly ? "checked" : ""}></label><p class="eh">${hint(w.weekly)}</p><div><button type="button" class="del" data-x="${esc(w.hw)}">消す</button><button class="ok_">保存</button></div></form>`, hint = on => on ? "しめきりの次の日に、来週の分が出てくる。" : "この1回だけ。終わったら出てこない。";
 function homework(force) {
@@ -636,7 +637,7 @@ let view_ = "plan", pw = 0;
 const dueOn = d => [...works.values()].filter(w => !w.gone && (w.weekly ? d >= w.due && (d - w.due) % 7 === 0 : d === w.due));
 function planner() {
   const t = today(), first = pw === 0 ? t : monday(t) + pw * 7, last = monday(t) + pw * 7 + 6, days = Array.from({ length: last - first + 1 }, (_, i) => first + i), sum = addUp(days.map(d => sumOf(menuOf(d)))), all = sum.all - sum.class, seven = Array.from({ length: 7 }, (_, i) => last - i), same = (a, b) => a.name === b.name && a.note === b.note, daily = menuOf(last).filter(n => n.id !== "rest").filter(n => seven.every(d => menuOf(d).some(m => same(m, n))));
-  $("#plan").innerHTML = `<div class="wk"><button type="button" data-w="-1" aria-label="前の週">‹</button><div>${pw === 0 ? "今週" : pw === 1 ? "来週" : pw === -1 ? "先週" : pw > 0 ? pw + "週間後" : -pw + "週間前"}<b>${partsOf(first).month}/${partsOf(first).n}〜${partsOf(last).month}/${partsOf(last).n}</b>自習 ${hm(all)}${sum.class ? "・授業 " + hm(sum.class) : ""}</div><button type="button" data-w="1" aria-label="次の週">›</button></div>${daily.length ? `<p class="all"><b>毎日</b> ${daily.map(m => `<button type="button" data-every="${esc(m.id)}">${esc(m.name)}</button>`).join("")}</p>` : ""}${GX.own() ? "" : `<p class="tip">いま入っているのは見本。<button type="button" data-blank>見本を消して、自分のを作る</button></p>`}` + days.map(d => {
+  $("#plan").innerHTML = `<div class="wk"><button type="button" data-w="-1" aria-label="前の週">‹</button><div>${pw === 0 ? "今週" : pw === 1 ? "来週" : pw === -1 ? "先週" : pw > 0 ? pw + "週間後" : -pw + "週間前"}<b>${partsOf(first).month}/${partsOf(first).n}〜${partsOf(last).month}/${partsOf(last).n}</b>自習 ${hm(all)}${sum.class ? "・授業 " + hm(sum.class) : ""}</div><button type="button" data-w="1" aria-label="次の週">›</button></div>${daily.length ? `<p class="all"><b>毎日</b> ${daily.map(m => `<button type="button" data-every="${esc(m.id)}">${esc(m.name)}</button>`).join("")}</p>` : ""}${JSON.stringify(GX.week(plan_)) !== JSON.stringify(GX.SAMPLE) || Object.keys(GX.daysOf(plan_)).length ? "" : `<p class="tip">いま入っているのは見本。<button type="button" data-blank>見本を消して、自分のを作る</button></p>`}` + days.map(d => {
     const did = new Set(book.get(d)?.done ?? []), due = dueOn(d), p = partsOf(d), by = new Map(), some = menuFor(d).filter(m => m.id !== "rest").filter(m => d === t || !daily.some(n => same(m, n))); for (const w of due) { const n = CLASSES[w.cls][0]; by.set(n, [...(by.get(n) ?? []), w]); }
     return `<div class="d ${d === t ? "on" : d < t ? "old" : ""}"><div><b>${p.month}/${p.n}</b><span>${d === t ? "今日" : "日月火水木金土"[p.weekday]}</span></div><div>${some.length ? "" : `<p class="none">${menuOf(d)[0]?.id === "rest" ? "まだなし" : "毎日のものだけ"}</p>`}<ul>${some.map(m => `<li class="${did.has(m.id) ? "ok" : ""}" data-i="${menuOf(d).findIndex(q => q.id === m.id)}" data-on="${d}" style="--c:${tint(subjectOf(m))}"><button type="button" aria-label="${dateText(d)}の${esc(m.name)}を直す"><svg viewBox="0 0 20 20" aria-hidden="true"><polygon points="10,1 12.6,7 19,7.500 14.200,11.800 15.800,18.300 10,14.800 4.200,18.300 5.800,11.800 1,7.500 7.400,7"/></svg><span><b>${esc(m.name)}</b>${did.has(m.id) ? "<small>終わった</small>" : detailOf(m) ? `<small>${esc(detailOf(m))}</small>` : ""}</span><em>${esc(m.time ?? "")}</em></button></li>`).join("")}</ul>${[...by].map(([n, l]) => `<p class="due">しめきり ${esc(n)}：${l.map(w => esc(w.text) + (w.ticks[d] ? "（済）" : "")).join("、")}</p>`).join("")}<button type="button" class="plus" data-add="${d}" aria-label="${dateText(d)}に足す">＋ 足す</button></div></div>`; }).join("");
 }
@@ -650,7 +651,7 @@ const rowsOn = d => (daysNow()[d] ?? sevenOf()[partsOf(d).weekday]).map(q => [..
 const fold = L => { const all = L[0].filter((q, i) => L[0].findIndex(k => key_(k) === key_(q)) === i && L.every(l => l.some(k => key_(k) === key_(q)))), has = new Set(all.map(key_)); return [all, ...L.map(l => l.filter(q => !has.has(key_(q))))]; };
 let before = null, gone_ = 0;
 function commit(w, days) { before = { plan: GX.own(), book: null }; const p = GX.build(w, days, Array.isArray(plan_) ? {} : plan_); GX.savePlan(p); reread(); }
-function reread() { plan_ = GX.plan(); CLASSES = plan_.c ?? CLASS0; TESTS = testsOf(plan_); open_(day); if (!$("#hw").hidden) side(view_); sendPlan(); $("#first")?.remove(); }
+function reread() { plan_ = GX.plan(); CLASSES = plan_.c ?? CLASS0; TESTS = testsOf(plan_); SUBJECTS = subsOf(plan_); open_(day); if (!$("#hw").hidden) side(view_); sendPlan(); $("#first")?.remove(); }
 const sendPlan = () => { if (col) col.doc("plan").set({ plan: GX.plan(), at: GX.planAt() }).catch(() => {}); };
 function toast(t) { $("#toast span").textContent = t; $("#toast").hidden = false; clearTimeout(gone_); gone_ = setTimeout(() => { $("#toast").hidden = true; }, 6000); }
 $("#toast button").addEventListener("click", () => { $("#toast").hidden = true; if (!before) return; GX.savePlan(before.plan ?? GX.SAMPLE); before = null; reread(); });
@@ -659,7 +660,7 @@ function sheet(d, i, scope = "day") {
   const had = i >= 0 ? rowsOn(d)[i] : null; S = { d, i, had, scope: had ? scope : "day", time: had ? had[1] ?? "" : "1h", to: d };
   $("#sh_n").value = had?.[0] ?? ""; $("#sh_m").value = had?.[2] ?? ""; $("#sh_w").textContent = ""; $("#sh_k").hidden = !had; $("#dim").hidden = $("#sheet").hidden = false; $("#sheet").scrollTop = 0; $("#toast").hidden = true;
   const names = new Map(); for (let k = -7; k < 21; k++) for (const m of menuOf(d + k)) if (m.id !== "rest") names.set(m.name, (names.get(m.name) ?? 0) + 1);
-  const used = new Set(rowsOn(d).map(q => q[0])), pick = [...new Set([...[...names].sort((a, b) => b[1] - a[1]).map(q => q[0]).filter(n => !used.has(n)), "数学", "英語", "国語", "理科", "社会", "復習"])].slice(0, 9); $("#sh_c").innerHTML = had ? "" : pick.map(n => `<button type="button">${esc(n)}</button>`).join(""); face();
+  const used = new Set(rowsOn(d).map(q => q[0])), pick = [...new Set([...[...names].sort((a, b) => b[1] - a[1]).map(q => q[0]).filter(n => !used.has(n)), ...SUBJECTS.slice(0, -1).map(q => q[0]), "復習"])].filter(n => !used.has(n)).slice(0, 10); $("#sh_c").innerHTML = had ? "" : pick.map(n => `<button type="button">${esc(n)}</button>`).join(""); face();
 }
 function face() {
   const wd = "日月火水木金土"[partsOf(S.d).weekday]; $("#sh_t").textContent = S.had ? "直す" : "足す"; $("#sh_t").textContent = `${dateText(S.d)} ${S.had ? "を直す" : "に足す"}`;
@@ -825,11 +826,11 @@ $("#study").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key =
 
 
 // ---- free records: anything, with or without a time
-const SUBJECTS = [["数学", "math"], ["数Ⅲ", "math"], ["英語", "eng"], ["物理", "sci"], ["化学", "sci"], ["現代文", "other"], ["古典", "other"], ["地理", "other"], ["情報", "other"], ["ほか", "other"]];
+SUBJECTS = subsOf(plan_);
 const subOf = f => f.sub || KINDS.find(q => q[0] === f.kind)[1], colorOf = k => KINDS.find(q => q[0] === k)[2];
 // a subject the person added lives as long as a record uses it
 const extra = new Set(), mine = () => [...new Set([...[...book.values()].flatMap(e => (e.free ?? []).map(f => f.sub)), ...extra])].filter(n => n && !SUBJECTS.some(q => q[0] === n)).map(n => [n, "other"]);
-let rk = "数学", rm = 30, rd = null, rx = null;
+let rk = SUBJECTS[0][0], rm = 30, rd = null, rx = null;
 function record(d) { rd = Math.min(d, today()); $("#rday").value = iso(rd); $("#rday").max = iso(today()); $("#rec").hidden = false; $("#rec").scrollTop = 0; recs(); }
 function recs() {
   $("#knd").innerHTML = [...SUBJECTS.slice(0, -1), ...mine(), SUBJECTS.at(-1)].map(([n, k]) => `<button data-k="${esc(n)}" aria-pressed="${n === rk}" style="--c:${colorOf(k)}">${esc(n)}</button>`).join("") + `<button data-new aria-label="科目を足す">＋</button>`; $("#mval").textContent = rm ? hm(rm / 60) : "時間なし"; $("#mins [data-m='-10']").disabled = !rm;
@@ -909,7 +910,7 @@ new MutationObserver(place).observe($("#hw"), { attributeFilter: ["hidden"] }); 
 $("#addrec").addEventListener("click", () => record(today()));
 place(); if (["#t-plan", "#t-log"].includes(location.hash)) move(location.hash.slice(3));
 $("#setup").addEventListener("click", () => { clearTimeout(typing); keep(); location.href = "menu.html"; });
-addEventListener("gx-plan", () => { plan_ = GX.plan(); CLASSES = plan_.c ?? CLASS0; TESTS = testsOf(plan_); open_(day); tie(); if (!$("#hw").hidden) side(view_); });
+addEventListener("gx-plan", () => { plan_ = GX.plan(); CLASSES = plan_.c ?? CLASS0; TESTS = testsOf(plan_); SUBJECTS = subsOf(plan_); open_(day); tie(); if (!$("#hw").hidden) side(view_); });
 tie();
 addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 if (!GX.own() && !book.size) { const b = document.createElement("a"); b.href = "./#t-plan"; b.id = "first"; b.addEventListener("click", e => { e.preventDefault(); $("#bar [data-t=plan]").click(); }); b.textContent = "自分のメニューを決める"; $("#tools").after(b); }
