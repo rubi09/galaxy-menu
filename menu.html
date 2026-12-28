@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>設定 - 銀河メニュー</title>
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="自分の勉強メニューを、銀河のウィジェットにする">
+<style>
+:root{color-scheme:dark;--ink:#f6ecd6;--soft:#a3b6e6;--sun:#ffd24a}
+*{box-sizing:border-box}
+body{margin:0;background:#070c24;color:var(--ink);font:16px/1.7 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:430px;margin:0 auto;padding:28px 20px 72px}
+h1{font-size:26px;line-height:1.35;margin:0 0 6px}h2{font-size:19px;margin:40px 0 4px}p{margin:0 0 14px;color:var(--soft)}
+.see{display:grid;gap:14px;justify-items:center;margin:20px 0 0}iframe{border:0;border-radius:24px;display:block;max-width:100%}
+.sz,.dy{display:flex;gap:6px;margin:14px 0}.sz{justify-content:center}
+button{font:inherit;color:var(--ink);background:none;border:0;padding:0 14px;min-height:44px;border-radius:22px;cursor:pointer}
+button[aria-pressed=true]{background:#22357e;font-weight:700}
+.dy button{flex:1;padding:0;min-width:0}.dy button:first-child{flex:1.7}
+.row{display:grid;grid-template-columns:1fr 92px 44px;gap:8px;margin:8px 0}
+input{font:inherit;width:100%;min-width:0;height:48px;color:var(--ink);background:#101c4c;border:1px solid #33488f;border-radius:12px;padding:0 12px}
+input::placeholder{color:#8496cc}.row button{padding:0;font-size:22px;color:var(--soft)}
+#add{color:var(--sun)}#add:disabled{color:#6d7db0}
+#copy{display:block;width:100%;min-height:54px;background:var(--sun);color:#1a1530;font-weight:700;font-size:18px;border-radius:27px;margin:16px 0 8px}
+#url{height:44px;font-size:14px;color:var(--soft)}
+ol{padding-left:1.4em;margin:8px 0}li{margin:8px 0}li::marker{color:var(--sun);font-weight:700}a{color:#ffe48a}
+:focus-visible{outline:2px solid var(--sun);outline-offset:2px}small{font-size:14px;color:var(--soft)}
+.top{display:inline-block;padding:10px 16px 10px 0;margin:-14px 0 8px;font-weight:700;text-decoration:none}
+.go{display:block;width:100%;min-height:50px;background:#22357e;font-weight:700;border-radius:25px;margin:8px 0}
+.code{font:600 19px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.04em;overflow-wrap:anywhere;background:#101c4c;border:1px solid #33488f;border-radius:12px;padding:10px 14px;margin:0 0 8px;color:var(--ink);-webkit-user-select:all;user-select:all}
+.quiet{color:var(--soft);padding-left:0}#join{display:grid;grid-template-columns:1fr 84px;gap:8px;margin-top:8px}#join button{background:#22357e;border-radius:12px;padding:0}#msg{color:var(--sun);min-height:1.7em;margin:6px 0 0}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<a class="top" href="./">← 銀河へ</a>
+<h1>メニューとウィジェット</h1>
+<h2>メニューを決める</h2>
+<p id="lead"></p>
+<div class="dy" role="group" aria-label="曜日" id="days"></div>
+<div id="rows"></div>
+<button type="button" id="add">＋ ふやす</button>
+
+<section id="sync" hidden><h2>連動</h2>
+<p id="how"></p>
+<div id="off"><button type="button" class="go" id="make">連動コードを作る</button><form id="join"><input id="had" placeholder="持っているコード" aria-label="持っているコード" autocomplete="off" autocapitalize="none" spellcheck="false"><button>つなぐ</button></form></div>
+<div id="on"><p class="code" id="codeis"></p><button type="button" class="go" id="codecopy">コードをコピー</button><button type="button" class="quiet" id="cut">この端末の連動をやめる</button><br><button type="button" class="quiet" id="erase">保存先の記録を全部消す</button></div>
+<p id="msg" role="status"></p></section>
+
+<h2>iPhoneのホーム画面に置く</h2>
+<p>終わったものをタップすると、星に色がつく。</p>
+<div class="see"><iframe id="view" title="ウィジェットの見本" width="342" height="162"></iframe></div>
+<div class="sz" role="group" aria-label="大きさ"><button type="button" data-s="162,162">小</button><button type="button" data-s="342,162">中</button><button type="button" data-s="342,358">大</button></div>
+
+
+<p id="which"></p>
+<button type="button" id="copy">自分のURLをコピー</button>
+<input id="url" readonly aria-label="自分のURL">
+<ol>
+<li><a href="https://apps.apple.com/app/id1522169352">Widget Web</a> をApp Storeで入れる（無料）</li>
+<li>アプリでウィジェットを新しく作り、コピーしたURLを貼る</li>
+<li>同じ大きさを選んで、白い枠に絵がおさまったら「次」を押す</li>
+<li>ホーム画面を長押しして、Widget Webのウィジェットを追加する</li>
+<li>置いたウィジェットを長押しして、作ったものを選ぶ</li>
+</ol>
+<p><small id="note1"></small></p>
+<p><small id="note2"></small></p>
+</main>
+<script src="sync.js?v=1"></script>
+<script>
+const $ = s => document.querySelector(s), NAMES = ["毎日", "日", "月", "火", "水", "木", "金", "土"];
+let plan = GX.plan().map(l => l.map(q => [...q])), at = 0, size = [342, 162], wait, db = GX.code() ? GX.store() : null, sending = 0;
+const clean = () => plan.map(l => l.map(q => [q[0].trim(), q[1].trim()]).filter(q => q[0]));
+const pack = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+// 連動していればコードを、していなければメニューそのものをURLに入れる。大きさごとに別のURL（アプリは # より後ろを見ずにページを覚える）
+const link = look => new URL("w.html", location.href).href + "?z=" + (size[0] < 200 ? "s" : size[1] > 200 ? "l" : "m") + "&v=4#" + (look ? "p=1&m=" + pack(clean()) : GX.code() ? "k=" + GX.code() : "m=" + pack(clean()));
+function see() { const f = $("#view"); f.width = size[0]; f.height = size[1]; const n = f.cloneNode(); n.src = link(true); f.replaceWith(n); $("#url").value = link(); $("#which").textContent = `いまのURLは「${size[0] < 200 ? "小" : size[1] > 200 ? "大" : "中"}」用。大きさは見本の下で変えられる。`; document.querySelectorAll("[data-s]").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === size.join())); }
+const send = async () => { if (!db) return; const n = ++sending; try { await db.doc("plan").set({ plan: clean(), at: GX.planAt() }); if (n === sending) $("#msg").textContent = "保存した。"; } catch { if (n === sending) $("#msg").textContent = "いまは保存先につながらない。電波のあるところでもう一度ひらいてね。"; } };
+const save = () => { GX.savePlan(clean()); clearTimeout(wait); wait = setTimeout(() => { see(); send(); }, 600); $("#url").value = link(); };
+function rows(focus) {
+  $("#days").innerHTML = NAMES.map((n, i) => `<button type="button" data-d="${i}" aria-pressed="${i === at}">${n}</button>`).join("");
+  $("#lead").textContent = at ? `${NAMES[at]}曜日だけのもの。「毎日」に足される。` : "毎日やるもの。曜日を選ぶと、その日だけのものを足せる。";
+  $("#rows").replaceChildren(...plan[at].map((q, i) => { const r = document.createElement("div"); r.className = "row";
+    const f = (k, hint, max) => { const e = document.createElement("input"); e.value = q[k]; e.placeholder = hint; e.maxLength = max; e.setAttribute("aria-label", hint); e.oninput = () => { q[k] = e.value; save(); }; return e; };
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", (q[0] || "この行") + "を消す"); x.onclick = () => { plan[at].splice(i, 1); rows(); save(); };
+    r.append(f(0, "やること", 12), f(1, "めやす", 6), x); return r; }));
+  const most = at ? 9 - plan[0].length : 9 - Math.max(...plan.slice(1).map(l => l.length)); $("#add").disabled = plan[at].length >= most; $("#add").textContent = $("#add").disabled ? "1日9個まで" : "＋ ふやす";
+  if (focus) $("#rows").lastElementChild?.querySelector("input").focus();
+}
+$("#days").onclick = e => { const b = e.target.closest("[data-d]"); if (b) { at = +b.dataset.d; rows(); } };
+$("#add").onclick = () => { plan[at].push(["", ""]); rows(true); save(); };
+document.querySelector(".sz").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { size = b.dataset.s.split(",").map(Number); see(); } };
+$("#copy").onclick = async () => { const u = link(); $("#url").value = u; let ok = true; try { await navigator.clipboard.writeText(u); } catch { $("#url").select(); ok = document.execCommand("copy"); } $("#copy").textContent = ok ? "コピーした" : "下のURLを長押しでコピー"; setTimeout(() => { $("#copy").textContent = "自分のURLをコピー"; }, 2500); };
+$("#url").onfocus = e => e.target.select();
+const state = () => { const c = GX.code(); $("#off").hidden = !!c; $("#on").hidden = !c; $("#codeis").textContent = c.replace(/(.{4})(?=.)/g, "$1 "); $("#how").textContent = c ? "同じコードを入れた端末とウィジェットで、同じ記録になる。コードを知っている人は記録を見たり変えたりできるので、人には見せないでね。" : "コードを1つ作ると、ウィジェットのチェックと銀河のページ、ほかの端末がそろう。名前もメールもいらない。";
+  $("#note1").textContent = c ? "メニューを変えると、ウィジェットにもあとから反映される。1日の区切りは朝4時。" : "メニューを変えたら、もう一度コピーして貼りかえる。1日の区切りは朝4時。"; $("#note2").textContent = c ? "URLには連動コードが入っている。人に渡さないでね。" : "チェックは自分のスマホの中だけに残る。メニューはURLの中に入るので、URLを人に渡すとメニューも見える。"; see(); };
+const redo = () => { plan = GX.plan().map(l => l.map(q => [...q])); rows(); see(); };
+// いまこの端末にある記録も、新しい保存先へ送る
+const mark = () => { for (const k of ["galaxy-days", "galaxy-skies", "galaxy-hw"]) { const l = GX.read(k, []); if (Array.isArray(l) && l.length) GX.write(k, l.map(o => ({ ...o, dirty: true }))); } };
+const link_ = async (c, fresh) => { $("#msg").textContent = "つないでいる…"; try { const r = await GX.ask({ op: "pull", since: 0 }, c); if (!fresh && !r.docs.length) { $("#msg").textContent = "このコードの記録が見つからない。打ちまちがいがないか見てみて。"; return; } mark(); if (!fresh && r.docs.some(q => q.id === "plan")) GX.write("gm_plan_at", 0); GX.connect(c); db = GX.store(); await db.pull(); if (fresh || !r.docs.some(q => q.id === "plan")) { if (!GX.planAt()) GX.savePlan(clean()); await db.doc("plan").set({ plan: clean(), at: GX.planAt() }); } redo(); state(); $("#msg").textContent = "つながった。"; } catch { GX.cutOff(); db = null; state(); $("#msg").textContent = "保存先につながらなかった。少し待ってからもう一度ためしてね。"; } };
+$("#make").onclick = () => link_(GX.newCode(), true);
+$("#join").onsubmit = e => { e.preventDefault(); const c = $("#had").value.toLowerCase().replace(/[^a-z2-7]/g, ""); if (c.length !== 20) { $("#msg").textContent = "コードは20文字だよ。"; return; } link_(c); };
+$("#codecopy").onclick = async () => { try { await navigator.clipboard.writeText(GX.code()); $("#msg").textContent = "コピーした。"; } catch { $("#msg").textContent = "上のコードを長押しでコピーしてね。"; } };
+const twice = (b, ask, act) => { let sure = 0; const was = b.textContent; b.onclick = () => { if (!sure) { sure = setTimeout(() => { sure = 0; b.textContent = was; }, 3500); b.textContent = ask; return; } clearTimeout(sure); sure = 0; b.textContent = was; act(); }; };
+twice($("#cut"), "もう一度押すとやめる（記録は端末に残る）", () => { GX.cutOff(); db = null; state(); $("#msg").textContent = "やめた。ウィジェットのURLも作り直してね。"; });
+twice($("#erase"), "もう一度押すと消える（もどせない）", async () => { try { await GX.ask({ op: "forget" }); GX.cutOff(); db = null; state(); $("#msg").textContent = "保存先の記録を消した。この端末の記録は残っている。"; } catch { $("#msg").textContent = "つながらなくて消せなかった。"; } });
+addEventListener("gx-plan", redo);
+rows(); state(); $("#sync").hidden = !GX.code();
+fetch(GX.API).then(r => r.json()).then(j => { if (j.ok && j.db) $("#sync").hidden = false; }).catch(() => {}); // 保存先ができるまでは連動の欄を出さない
+if (db) db.pull().then(() => { if (GX.planAt()) send(); }).catch(() => {});
+</script>
+</body>
+</html>
