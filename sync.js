@@ -1,6 +1,7 @@
 // メニューと連動。サイトとウィジェットの両方の画面で使う
 const GX = (() => {
   const API = "https://galaxy-sync.mitsukiochi0925.workers.dev", DAY = 86400000;
+  const EMPTY = Array.from({ length: 8 }, () => []);
   const SAMPLE = [[["単語", "20分"], ["英語 長文", "1題"], ["数学 計算", "20分"]], [["復習", "1h"]], [["数学", "1h"]], [["理科", "1h"]], [["国語", "45分"]], [["数学", "1h"]], [["社会", "45分"]], [["理科", "1h"], ["復習", "30分"]]];
   // 教科は [名前, どの瓶]。しめきりの分け方は [名前, 授業の曜日, どの瓶, 消したら1]。宿題のほうが番号で指すので、消しても番号は詰めない
   // 足した瓶は [番号, 名前, 色, 中身]
@@ -45,5 +46,5 @@ const GX = (() => {
   const openPack = async s => { const m = /GXP1\.([\w-]+)/.exec(s.replace(/\s+/g, "")); if (!m) throw new Error("form"); const b = Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)); const o = JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()); if (!good(o.plan)) throw new Error("form"); return { plan: tidy(o.plan), hw: Array.isArray(o.hw) ? o.hw : [] }; };
   const savePlan = p => { write("gm_draft", p); write("gm_plan_at", Date.now()); };
   const connect = c => { write("gx-code", c); write("gx-seen", null); write("gx-rev", null); }, cutOff = () => { write("gx-code", null); write("gx-seen", null); write("gx-rev", null); };
-  return { API, SAMPLE, SUBJ0, CLASS0, FILL, HUES, good, tidy, week, daysOf, build, openPack, own, plan: () => own() ?? SAMPLE, planAt: () => read("gm_plan_at", 0), idOf, itemsOn, code, newCode, ask, merge, store, savePlan, connect, cutOff, read, write };
+  return { API, SAMPLE, SUBJ0, CLASS0, FILL, HUES, good, tidy, week, daysOf, build, openPack, own, EMPTY, plan: () => own() ?? (read("galaxy-days") ? SAMPLE : EMPTY), planAt: () => read("gm_plan_at", 0), idOf, itemsOn, code, newCode, ask, merge, store, savePlan, connect, cutOff, read, write };
 })();
