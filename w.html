@@ -165,7 +165,7 @@ const today = () => { const d = new Date(Date.now() - 4 * 3600000); return Date.
 const read = k => { const c = document.cookie.split("; ").find(q => q.startsWith(k + "=")); if (c) return c.slice(k.length + 1); try { return localStorage.getItem(k) ?? ""; } catch { return ""; } };
 const write = (k, v) => { document.cookie = `${k}=${v.length > 3500 ? "" : v}; max-age=${v.length > 3500 ? 0 : 34560000}; path=${location.pathname}; SameSite=Lax`; try { localStorage.setItem(k, v); } catch {} };
 const pack = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
-const unpack = s => { try { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))); return Array.isArray(o) && o.length === 8 && o.every(Array.isArray) ? o : null; } catch { return null; } };
+const week_ = o => Array.isArray(o) && o.length === 8 && o.every(Array.isArray), unpack = s => { try { const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))); return week_(o) || week_(o?.w) ? o : null; } catch { return null; } };
 // [毎日, 日, 月, 火, 水, 木, 金, 土]。1つは [名前, めやす]
 const SAMPLE = [[["単語", "20分"], ["英語 長文", "1題"], ["数学 計算", "20分"]], [["復習", "1h"]], [["数学", "1h"]], [["理科", "1h"]], [["国語", "45分"]], [["数学", "1h"]], [["社会", "45分"]], [["理科", "1h"], ["復習", "30分"]]];
 let key = "", Q, m, size, menu, day, log, trial;
@@ -182,7 +182,7 @@ function act() {
   saveLog();
 }
 function makeMenu(plan) {
-  const seen = new Set(); menu = [...plan[0], ...plan[1 + partsOf(day).weekday]].slice(0, 9).map(q => { const name = String(q[0]).trim(), time = String(q[1] ?? ""); let id = idOf(name); while (seen.has(id)) id += "2"; seen.add(id); return { id, name, time, note: time }; });
+  const seen = new Set(); const w = Array.isArray(plan) ? plan : plan.w; menu = (plan.x?.[day] ?? [...w[0], ...w[1 + partsOf(day).weekday]]).filter(q => String(q[0] ?? "").trim()).slice(0, 9).map(q => { const name = String(q[0]).trim(), time = String(q[1] ?? "").trim(), more = String(q[2] ?? ""); let id = idOf(name); while (seen.has(id)) id += "2"; seen.add(id); return { id, name, time, note: more ? time ? time + "・" + more : more : time }; });
   if (!menu.length) menu = [{ id: "rest", name: "おやすみ", time: "", note: "" }];
 }
 function start() {
@@ -194,11 +194,13 @@ function start() {
 }
 // 保存先とそろえる。送れなかったチェックは取っておいて、次に送る
 const queue = () => { try { const l = JSON.parse(decodeURIComponent(read("gm_wait"))); return Array.isArray(l) ? l : []; } catch { return []; } }, setQueue = l => write("gm_wait", encodeURIComponent(JSON.stringify(l.slice(-24))));
+// 日づけごとの計画は、近い4日ぶんだけ覚えておく
+const near = p => { if (Array.isArray(p)) return p; const x = {}; for (let i = 0; i < 4; i++) { const l = p.d?.[day + i]; if (Array.isArray(l)) x[day + i] = l.map(k => p.it?.[k]).filter(Array.isArray).map(q => q.slice(0, 3)); } return Object.keys(x).length ? { w: p.w, x } : p.w; };
 async function meet() {
   waiting = true; const stop = new AbortController(), t = setTimeout(() => stop.abort(), 7000), ticks = queue(), items = menu.map(({ id, name, time }) => ({ id, name, time })), on = day;
   try {
     const r = await fetch(API, { method: "POST", signal: stop.signal, body: JSON.stringify({ op: "widget", code: key, day, ticks: ticks.map(q => q.day === day ? { ...q, items } : q) }) }), j = await r.json(); if (!r.ok) throw 0;
-    setQueue(queue().slice(ticks.length)); if (on !== day) return; let again = false; if (j.plan && unpack(pack(j.plan))) { const p = pack(j.plan); if (p !== read("gm_plan_" + key.slice(0, 6))) { write("gm_plan_" + key.slice(0, 6), p); again = true; } }
+    setQueue(queue().slice(ticks.length)); if (on !== day) return; let again = false; if (j.plan && unpack(pack(j.plan))) { const p = pack(near(j.plan)); if (p !== read("gm_plan_" + key.slice(0, 6))) { write("gm_plan_" + key.slice(0, 6), p); again = true; } }
     if (again) { m = read("gm_plan_" + key.slice(0, 6)); makeMenu(unpack(m)); } if (again || JSON.stringify(log) !== JSON.stringify(j.done)) { log = j.done.map(String); const all = log; draw(); log = all.filter(id => menu.some(q => q.id === id)); saveLog(); }
   } catch {} finally { clearTimeout(t); waiting = false; }
 }

@@ -28,8 +28,8 @@ ol{padding-left:1.4em;margin:8px 0}li{margin:8px 0}li::marker{color:var(--sun);f
 .top{display:inline-block;padding:10px 16px 10px 0;margin:-14px 0 8px;font-weight:700;text-decoration:none}
 .go{display:block;width:100%;min-height:50px;background:#22357e;font-weight:700;border-radius:25px;margin:8px 0}
 .code{font:600 19px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.04em;overflow-wrap:anywhere;background:#101c4c;border:1px solid #33488f;border-radius:12px;padding:10px 14px;margin:0 0 8px;color:var(--ink);-webkit-user-select:all;user-select:all}
-.quiet{color:var(--soft);padding-left:0}#join{display:grid;grid-template-columns:1fr 84px;gap:8px;margin-top:8px}#join button{background:#22357e;border-radius:12px;padding:0}#msg{color:var(--sun);min-height:1.7em;margin:6px 0 0}[hidden]{display:none!important}
-</style>
+.quiet{color:var(--soft);padding-left:0}#join{display:grid;grid-template-columns:1fr 84px;gap:8px;margin-top:8px}#join button{background:#22357e;border-radius:12px;padding:0}#msg,#pmsg{color:var(--sun);min-height:1.7em;margin:6px 0 0}[hidden]{display:none!important}
+.file{display:grid;place-items:center;cursor:pointer;position:relative;overflow:hidden}.file input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.file:focus-within{outline:2px solid var(--sun)}.row .in{grid-column:1/3;margin-top:-2px;height:42px;font-size:15px}#pick{display:flex;align-items:center;gap:10px;margin:10px 0;color:var(--soft)}#pick input{width:170px}#paste{width:100%;height:76px;resize:none;font:14px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:#101c4c;border:1px solid #33488f;border-radius:12px;padding:10px 12px}#paste::placeholder{color:#8496cc}</style>
 </head>
 <body>
 <main>
@@ -38,8 +38,17 @@ ol{padding-left:1.4em;margin:8px 0}li{margin:8px 0}li::marker{color:var(--sun);f
 <h2>メニューを決める</h2>
 <p id="lead"></p>
 <div class="dy" role="group" aria-label="曜日" id="days"></div>
+<label id="pick">日づけで決める<input type="date" id="dpick"></label>
 <div id="rows"></div>
 <button type="button" id="add">＋ ふやす</button>
+
+<h2>計画を読み込む</h2>
+<p id="has">計画ファイルを持っている人は、選ぶと日づけごとのメニューと宿題がまとめて入る。</p>
+<label class="go file">計画ファイルを選ぶ<input type="file" id="pfile" accept=".txt,text/plain"></label>
+<textarea id="paste" aria-label="計画コード" placeholder="またはここに、GXP1. から始まるコードを貼る" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+<button type="button" class="go" id="loadit">読み込む</button>
+<button type="button" class="quiet" id="drop" hidden>読み込んだ計画をはずす</button>
+<p id="pmsg" role="status"></p>
 
 <section id="sync" hidden><h2>連動</h2>
 <p id="how"></p>
@@ -66,35 +75,47 @@ ol{padding-left:1.4em;margin:8px 0}li{margin:8px 0}li::marker{color:var(--sun);f
 <p><small id="note1"></small></p>
 <p><small id="note2"></small></p>
 </main>
-<script src="sync.js?v=1"></script>
+<script src="sync.js?v=2"></script>
 <script>
 const $ = s => document.querySelector(s), NAMES = ["毎日", "日", "月", "火", "水", "木", "金", "土"];
-let plan = GX.plan().map(l => l.map(q => [...q])), at = 0, size = [342, 162], wait, db = GX.code() ? GX.store() : null, sending = 0;
-const clean = () => plan.map(l => l.map(q => [q[0].trim(), q[1].trim()]).filter(q => q[0]));
+let full = GX.plan(), plan = GX.week(full).map(l => l.map(q => [...q])), dated = GX.daysOf(full), dd = Math.floor((Date.now() - 4 * 36e5 - new Date().getTimezoneOffset() * 6e4) / 864e5), at = Object.keys(dated).length ? "d" : 0, size = [342, 162], wait, db = GX.code() ? GX.store() : null, sending = 0;
+const weekly = () => plan.map(l => l.map(q => [q[0].trim(), q[1].trim()]).filter(q => q[0])), clean = () => GX.build(weekly(), dated, full);
+const nice = d => { const t = new Date(d * 864e5); return `${t.getUTCMonth() + 1}/${t.getUTCDate()}(${"日月火水木金土"[t.getUTCDay()]})`; }, isoOf = d => new Date(d * 864e5).toISOString().slice(0, 10);
+const list = () => at === "d" ? dated[dd] ?? [...plan[0], ...plan[1 + new Date(dd * 864e5).getUTCDay()]].map(q => [q[0], q[1]]) : plan[at], change = f => { if (at === "d") dated[dd] = list(); f(list()); };
 const pack = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
 // 連動していればコードを、していなければメニューそのものをURLに入れる。大きさごとに別のURL（アプリは # より後ろを見ずにページを覚える）
-const link = look => new URL("w.html", location.href).href + "?z=" + (size[0] < 200 ? "s" : size[1] > 200 ? "l" : "m") + "&v=4#" + (look ? "p=1&m=" + pack(clean()) : GX.code() ? "k=" + GX.code() : "m=" + pack(clean()));
+const link = look => new URL("w.html", location.href).href + "?z=" + (size[0] < 200 ? "s" : size[1] > 200 ? "l" : "m") + "&v=5#" + (look ? "p=1&m=" + pack(seen_()) : GX.code() ? "k=" + GX.code() : "m=" + pack(weekly()));
+// 見本には、選んでいる日のメニューを出す
+const seen_ = () => { const t = Math.floor((Date.now() - 4 * 36e5 - new Date().getTimezoneOffset() * 6e4) / 864e5), l = at === "d" ? list() : dated[t]; return l ? { w: weekly(), x: { [t]: l.map(q => q.slice(0, 3)) } } : weekly(); };
 function see() { const f = $("#view"); f.width = size[0]; f.height = size[1]; const n = f.cloneNode(); n.src = link(true); f.replaceWith(n); $("#url").value = link(); $("#which").textContent = `いまのURLは「${size[0] < 200 ? "小" : size[1] > 200 ? "大" : "中"}」用。大きさは見本の下で変えられる。`; document.querySelectorAll("[data-s]").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === size.join())); }
 const send = async () => { if (!db) return; const n = ++sending; try { await db.doc("plan").set({ plan: clean(), at: GX.planAt() }); if (n === sending) $("#msg").textContent = "保存した。"; } catch { if (n === sending) $("#msg").textContent = "いまは保存先につながらない。電波のあるところでもう一度ひらいてね。"; } };
 const save = () => { GX.savePlan(clean()); clearTimeout(wait); wait = setTimeout(() => { see(); send(); }, 600); $("#url").value = link(); };
 function rows(focus) {
   $("#days").innerHTML = NAMES.map((n, i) => `<button type="button" data-d="${i}" aria-pressed="${i === at}">${n}</button>`).join("");
-  $("#lead").textContent = at ? `${NAMES[at]}曜日だけのもの。「毎日」に足される。` : "毎日やるもの。曜日を選ぶと、その日だけのものを足せる。";
-  $("#rows").replaceChildren(...plan[at].map((q, i) => { const r = document.createElement("div"); r.className = "row";
-    const f = (k, hint, max) => { const e = document.createElement("input"); e.value = q[k]; e.placeholder = hint; e.maxLength = max; e.setAttribute("aria-label", hint); e.oninput = () => { q[k] = e.value; save(); }; return e; };
-    const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", (q[0] || "この行") + "を消す"); x.onclick = () => { plan[at].splice(i, 1); rows(); save(); };
-    r.append(f(0, "やること", 12), f(1, "めやす", 6), x); return r; }));
-  const most = at ? 9 - plan[0].length : 9 - Math.max(...plan.slice(1).map(l => l.length)); $("#add").disabled = plan[at].length >= most; $("#add").textContent = $("#add").disabled ? "1日9個まで" : "＋ ふやす";
+  const D = at === "d", L = list(), K = Object.keys(dated).map(Number).sort((a, b) => a - b); $("#dpick").value = isoOf(dd);
+  $("#lead").textContent = D ? `${nice(dd)}だけのメニュー。` : at ? `${NAMES[at]}曜日だけのもの。「毎日」に足される。` : "毎日やるもの。曜日を選ぶと、その日だけのものを足せる。";
+  if (!D && K.length) $("#lead").textContent += `${nice(K[0])}〜${nice(K.at(-1))}は日づけごとの計画が出るので、ここは計画のない日に使う。`;
+  $("#drop").hidden = !K.length; $("#has").textContent = K.length ? `${nice(K[0])}〜${nice(K.at(-1))}の計画が入っている。新しいファイルを選ぶと入れかわる。` : "計画ファイルを持っている人は、選ぶと日づけごとのメニューと宿題がまとめて入る。";
+  $("#rows").replaceChildren(...L.map((q, i) => { const r = document.createElement("div"); r.className = "row";
+    const f = (k, hint, max, cls) => { const e = document.createElement("input"); e.value = q[k] ?? ""; e.placeholder = hint; e.maxLength = max; if (cls) e.className = cls; e.setAttribute("aria-label", hint); e.oninput = () => { change(l => { l[i][k] = e.value; }); save(); }; return e; };
+    const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", (q[0] || "この行") + "を消す"); x.onclick = () => { change(l => l.splice(i, 1)); rows(); save(); };
+    r.append(f(0, "やること", 14), f(1, "めやす", 8), x); if (D) r.append(f(2, "内容", 40, "in")); return r; }));
+  const most = D ? 9 : at ? 9 - plan[0].length : 9 - Math.max(...plan.slice(1).map(l => l.length)); $("#add").disabled = L.length >= most; $("#add").textContent = $("#add").disabled ? "1日9個まで" : "＋ ふやす";
   if (focus) $("#rows").lastElementChild?.querySelector("input").focus();
 }
-$("#days").onclick = e => { const b = e.target.closest("[data-d]"); if (b) { at = +b.dataset.d; rows(); } };
-$("#add").onclick = () => { plan[at].push(["", ""]); rows(true); save(); };
+$("#pfile").onchange = async e => { const f = e.target.files[0]; if (!f || f.size > 200000) return; $("#paste").value = await f.text(); e.target.value = ""; $("#loadit").click(); };
+$("#dpick").onchange = () => { const m = /^(\d+)-(\d+)-(\d+)$/.exec($("#dpick").value); if (!m) return; dd = Date.UTC(+m[1], m[2] - 1, +m[3]) / 864e5; at = "d"; rows(); see(); };
+$("#days").onclick = e => { const b = e.target.closest("[data-d]"); if (b) { at = +b.dataset.d; rows(); see(); } };
+$("#add").onclick = () => { change(l => l.push(["", ""])); rows(true); save(); };
 document.querySelector(".sz").onclick = e => { const b = e.target.closest("[data-s]"); if (b) { size = b.dataset.s.split(",").map(Number); see(); } };
 $("#copy").onclick = async () => { const u = link(); $("#url").value = u; let ok = true; try { await navigator.clipboard.writeText(u); } catch { $("#url").select(); ok = document.execCommand("copy"); } $("#copy").textContent = ok ? "コピーした" : "下のURLを長押しでコピー"; setTimeout(() => { $("#copy").textContent = "自分のURLをコピー"; }, 2500); };
 $("#url").onfocus = e => e.target.select();
 const state = () => { const c = GX.code(); $("#off").hidden = !!c; $("#on").hidden = !c; $("#codeis").textContent = c.replace(/(.{4})(?=.)/g, "$1 "); $("#how").textContent = c ? "同じコードを入れた端末とウィジェットで、同じ記録になる。コードを知っている人は記録を見たり変えたりできるので、人には見せないでね。" : "コードを1つ作ると、ウィジェットのチェックと銀河のページ、ほかの端末がそろう。名前もメールもいらない。";
   $("#note1").textContent = c ? "メニューを変えると、ウィジェットにもあとから反映される。1日の区切りは朝4時。" : "メニューを変えたら、もう一度コピーして貼りかえる。1日の区切りは朝4時。"; $("#note2").textContent = c ? "URLには連動コードが入っている。人に渡さないでね。" : "チェックは自分のスマホの中だけに残る。メニューはURLの中に入るので、URLを人に渡すとメニューも見える。"; see(); };
-const redo = () => { plan = GX.plan().map(l => l.map(q => [...q])); rows(); see(); };
+const redo = () => { full = GX.plan(); plan = GX.week(full).map(l => l.map(q => [...q])); dated = GX.daysOf(full); if (at === "d" && !Object.keys(dated).length) at = 0; rows(); see(); };
+$("#loadit").onclick = async () => { let o; try { o = await GX.openPack($("#paste").value); } catch { $("#pmsg").textContent = "読み込めなかった。計画ファイルか、最初から最後までコピーしたコードかを見てみて。"; return; }
+  GX.savePlan(o.plan); const had = new Map(GX.read("galaxy-hw", []).map(w => [w.hw, w])); for (const w of o.hw) if (w && typeof w.hw === "string") had.set(w.hw, { ...w, ticks: { ...w.ticks, ...had.get(w.hw)?.ticks }, at: Date.now(), dirty: true }); GX.write("galaxy-hw", [...had.values()]);
+  $("#paste").value = ""; at = "d"; redo(); await send(); $("#pmsg").textContent = `読み込んだ。日づけごとのメニュー${Object.keys(dated).length}日ぶんと、宿題${o.hw.length}個。${GX.code() ? "" : "ウィジェットにも出すには、下の「連動コードを作る」を押してね。"}`; };
 // いまこの端末にある記録も、新しい保存先へ送る
 const mark = () => { for (const k of ["galaxy-days", "galaxy-skies", "galaxy-hw"]) { const l = GX.read(k, []); if (Array.isArray(l) && l.length) GX.write(k, l.map(o => ({ ...o, dirty: true }))); } };
 const link_ = async (c, fresh) => { $("#msg").textContent = "つないでいる…"; try { const r = await GX.ask({ op: "pull", since: 0 }, c); if (!fresh && !r.docs.length) { $("#msg").textContent = "このコードの記録が見つからない。打ちまちがいがないか見てみて。"; return; } mark(); if (!fresh && r.docs.some(q => q.id === "plan")) GX.write("gm_plan_at", 0); GX.connect(c); db = GX.store(); await db.pull(); if (fresh || !r.docs.some(q => q.id === "plan")) { if (!GX.planAt()) GX.savePlan(clean()); await db.doc("plan").set({ plan: clean(), at: GX.planAt() }); } redo(); state(); $("#msg").textContent = "つながった。"; } catch { GX.cutOff(); db = null; state(); $("#msg").textContent = "保存先につながらなかった。少し待ってからもう一度ためしてね。"; } };
@@ -102,6 +123,7 @@ $("#make").onclick = () => link_(GX.newCode(), true);
 $("#join").onsubmit = e => { e.preventDefault(); const c = $("#had").value.toLowerCase().replace(/[^a-z2-7]/g, ""); if (c.length !== 20) { $("#msg").textContent = "コードは20文字だよ。"; return; } link_(c); };
 $("#codecopy").onclick = async () => { try { await navigator.clipboard.writeText(GX.code()); $("#msg").textContent = "コピーした。"; } catch { $("#msg").textContent = "上のコードを長押しでコピーしてね。"; } };
 const twice = (b, ask, act) => { let sure = 0; const was = b.textContent; b.onclick = () => { if (!sure) { sure = setTimeout(() => { sure = 0; b.textContent = was; }, 3500); b.textContent = ask; return; } clearTimeout(sure); sure = 0; b.textContent = was; act(); }; };
+twice($("#drop"), "もう一度押すとはずす", () => { dated = {}; full = weekly(); at = 0; rows(); save(); $("#pmsg").textContent = "はずした。宿題と記録は残っている。"; });
 twice($("#cut"), "もう一度押すとやめる（記録は端末に残る）", () => { GX.cutOff(); db = null; state(); $("#msg").textContent = "やめた。ウィジェットのURLも作り直してね。"; });
 twice($("#erase"), "もう一度押すと消える（もどせない）", async () => { try { await GX.ask({ op: "forget" }); GX.cutOff(); db = null; state(); $("#msg").textContent = "保存先の記録を消した。この端末の記録は残っている。"; } catch { $("#msg").textContent = "つながらなくて消せなかった。"; } });
 addEventListener("gx-plan", redo);

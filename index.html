@@ -75,14 +75,14 @@ header{position:fixed;left:calc(20px + env(safe-area-inset-left));top:calc(26px 
 #close{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));padding:10px 14px;min-height:44px;font-weight:700;background:var(--bg);border-radius:12px}
 </style>
 <style>
-#hw{position:fixed;inset:0;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));touch-action:pan-y}#hw[hidden]{display:none}#hw .in{max-width:560px;margin:auto}#hw h1{font-size:32px;line-height:1.15;margin:0 90px 14px 0}#hw h2{font-size:18px;margin:26px 0 4px}#hw h2 small{font-size:14px;font-weight:600;color:var(--soft);margin-left:8px}#hw .late{color:var(--soft)}
+#tests[hidden],#testh[hidden]{display:none!important}#hw{position:fixed;inset:0;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));touch-action:pan-y}#hw[hidden]{display:none}#hw .in{max-width:560px;margin:auto}#hw h1{font-size:32px;line-height:1.15;margin:0 90px 14px 0}#hw h2{font-size:18px;margin:26px 0 4px}#hw h2 small{font-size:14px;font-weight:600;color:var(--soft);margin-left:8px}#hw .late{color:var(--soft)}
 #cls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#cls button{min-height:46px;border-radius:12px;background:#111b45;text-align:center;font-size:14px;font-weight:700;line-height:1.2;padding:4px 2px}#cls button[aria-pressed=true]{background:var(--c);color:#141a3c}
 #add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}#add input[type=text]{grid-column:1/-1;height:48px;padding:0 14px}#add input[type=text],#add input[type=date]{font:16px system-ui,"Hiragino Sans",sans-serif;color:var(--ink);background:#111b45;border:0;border-radius:12px;outline-color:var(--sun);-webkit-user-select:text;user-select:text}#add input::placeholder{color:var(--done);opacity:1}#add .o{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--soft)}#add input[type=date]{height:44px;padding:0 10px;min-width:0;width:148px;font-size:16px}#add label{display:flex;align-items:center;gap:6px;min-height:44px;font-size:15px;color:var(--ink);white-space:nowrap}#add [type=checkbox]{width:22px;height:22px;accent-color:var(--sun);margin:0}#add button{min-height:44px;padding:0 20px;border-radius:12px;background:var(--sun);color:#141a3c;font-weight:800}
 .h{display:flex;align-items:center;border-bottom:1px solid #ffffff1c}.h .t{flex:1;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;min-height:56px;padding:6px 0}.h svg{width:22px;height:22px;overflow:visible;fill:none;stroke:var(--c);stroke-width:2;stroke-linejoin:round}.h .t b{display:block;font-size:16px;line-height:1.35;overflow-wrap:anywhere}.h .t small{font-size:13px;color:var(--c);font-weight:700}.h .ok svg{fill:var(--c)}.h .ok b{color:var(--done);text-decoration:line-through}.h .x{width:44px;height:44px;text-align:center;color:var(--done);font-size:20px}#hw .no{color:var(--soft);margin:24px 0}
 #done_{position:fixed;right:calc(8px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));padding:10px 14px;min-height:44px;font-weight:700;background:var(--bg);border-radius:12px}
 </style>
 <section id="hw" hidden aria-label="宿題"><div class="in"><h1>宿題</h1><div id="cls" role="group" aria-label="どの授業の宿題か"></div><form id="add"><input type="text" id="what" maxlength="80" placeholder="例：問題集 p.24〜27" aria-label="宿題の内容" autocomplete="off" enterkeyhint="done"><div class="o"><input type="date" id="due" aria-label="いつまで"><label><input type="checkbox" id="every">毎週</label></div><button>追加</button></form><div id="list" aria-live="polite"></div></div><button id="done_">閉じる</button></section>
-<section id="shelf" hidden aria-label="かけらの瓶"><div class="in"><h1>かけらの瓶</h1><div><canvas id="big" role="img" aria-label="選んだ瓶か星座"></canvas></div><p id="cap" aria-live="polite"></p><button id="pour" hidden></button><input id="name" hidden maxlength="20" placeholder="名前をつける" aria-label="星座の名前" autocomplete="off" enterkeyhint="done"><div class="rack" id="tests" hidden></div><h2>週の棚と星座</h2><div class="rack" id="weeks"></div></div><button id="close">閉じる</button></section>
+<section id="shelf" hidden aria-label="かけらの瓶"><div class="in"><h1>かけらの瓶</h1><div><canvas id="big" role="img" aria-label="選んだ瓶か星座"></canvas></div><p id="cap" aria-live="polite"></p><button id="pour" hidden></button><input id="name" hidden maxlength="20" placeholder="名前をつける" aria-label="星座の名前" autocomplete="off" enterkeyhint="done"><h2 id="testh">テストの日に開ける瓶</h2><div class="rack" id="tests"></div><h2>週の棚と星座</h2><div class="rack" id="weeks"></div></div><button id="close">閉じる</button></section>
 <section id="log" hidden aria-label="これまでの空"><div class="in"><div id="study"></div><h2>空のカレンダー</h2><p id="total"></p><div id="months"></div><h2 id="sumh">終わった回数</h2><div class="sum" id="sums"></div><p id="where"></p></div><button id="shut">閉じる</button></section>
 <style>
 #rec{position:fixed;inset:0;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));touch-action:pan-y}#rec[hidden]{display:none}#rec .in{max-width:560px;margin:auto}#rec h1{font-size:32px;line-height:1.15;margin:0 90px 14px 0}#rec h2{font-size:20px;margin:30px 0 4px}
@@ -109,7 +109,7 @@ header{position:fixed;left:calc(20px + env(safe-area-inset-left));top:calc(26px 
 @media(min-width:760px){#go{left:120px;top:100px}}
 </style>
 <section id="rec" hidden aria-label="自由な記録"><div class="in"><h1>記録</h1><input type="date" id="rday" aria-label="いつの記録か"><textarea id="rtext" maxlength="200" placeholder="なんでも自由に。例：古典のテスト勉強、模試の直し" aria-label="記録の内容"></textarea><div id="knd" role="group" aria-label="科目"></div><form id="subf" hidden><input type="text" id="subn" maxlength="12" placeholder="科目の名前" aria-label="足す科目の名前" autocomplete="off" enterkeyhint="done"><button>足す</button></form><div id="mins"><button class="pm" data-m="-10" aria-label="10分へらす">−</button><b id="mval" aria-live="polite"></b><button class="pm" data-m="10" aria-label="10分ふやす">＋</button></div><div id="quick"><button data-m="30">＋30分</button><button data-m="60">＋1時間</button><button data-m="0">0に戻す</button></div><button id="put">記録する</button><button class="mid" id="put_go">この科目でスタートしてはかる</button><h2 id="rh"></h2><div id="rlist" aria-live="polite"></div></div><button id="ok_">閉じる</button></section>
-<script src="sync.js?v=1"></script>
+<script src="sync.js?v=2"></script>
 <script>
 {
 const DAY = 86400000, dayAt = (y, m, d) => Date.UTC(y, m - 1, d) / DAY, partsOf = day => { const d = new Date(day * DAY); return { month: d.getUTCMonth() + 1, n: d.getUTCDate(), weekday: d.getUTCDay() }; };
@@ -154,7 +154,7 @@ const lookOf = d => { const n = ((d - EPOCH) % 840 + 840) % 840; return { paint:
 const menuFor = d => { const plan = menuOf(d), e = book.get(d); return [...plan, ...(e ? e.items.filter(m => e.done.includes(m.id) && !plan.some(q => q.id === m.id)).map(m => ({ ...m, note: m.time })) : [])]; };
 let day = today(), menu = menuOf(day), look = lookOf(day), done = new Set();
 // homework: 1 entry each. A weekly one comes back 7 days later; ticks = { the due day: the day it was done }
-const CLASSES = [["数学", null, "math"], ["英語", null, "eng"], ["国語", null, "other"], ["理科", null, "sci"], ["社会", null, "other"], ["塾", null, "other"], ["学校", null, "other"], ["ほか", null, "other"]], works = new Map();
+const CLASS0 = [["数学", null, "math"], ["英語", null, "eng"], ["国語", null, "other"], ["理科", null, "sci"], ["社会", null, "other"], ["塾", null, "other"], ["学校", null, "other"], ["ほか", null, "other"]]; let CLASSES = plan_.c ?? CLASS0; const works = new Map();
 const work_ = o => o && typeof o.hw === "string" && Number.isInteger(o.due) && CLASSES[o.cls] ? { hw: o.hw, cls: o.cls, text: String(o.text ?? "").slice(0, 80), due: o.due, weekly: !!o.weekly, gone: !!o.gone, ticks: Object.fromEntries(Object.entries(o.ticks ?? {}).filter(([k, v]) => +k && Number.isInteger(v))), at: +o.at || 0 } : null;
 try { for (const o of JSON.parse(localStorage.getItem("galaxy-hw")) || []) { const e = work_(o); if (e) works.set(e.hw, { ...e, dirty: !!o.dirty }); } } catch {}
 // a menu item that finishes a homework ticks it too; such a tick does not count twice
@@ -174,7 +174,7 @@ async function flush() { if (!col || !synced || busy) return; busy = true; try {
 async function link() {
   try {
     if (!GX.code()) return; col = GX.store();
-    col.onSnapshot(q => { let mine = false; for (const d of q.docs) { if (d.data()?.timer) { const o = d.data(); if (+o.at > (timer?.at ?? 0)) { timer = timer_(o); saveTimer(false); } else if (timer && +o.at < timer.at) saveTimer(); continue; } const z = work_(d.data()); if (z) { const h = works.get(z.hw); if (!h || (h.dirty ? h.at <= z.at : h.at < z.at)) works.set(z.hw, { ...z, dirty: false }); continue; } const k = sky_(d.data()); if (k) { const h = skies.get(k.week); if (!h || (h.dirty ? h.at <= k.at : h.at < k.at)) skies.set(k.week, { ...k, dirty: false }); continue; } const e = clean(d.data()); if (!e) continue; const h = book.get(e.day); if (h && (h.dirty ? h.at > e.at : h.at >= e.at)) continue; book.set(e.day, { ...e, dirty: false }); if (e.day === day) mine = true; } shelve(); if (!q.metadata?.fromCache) { if (!synced && timer && !q.docs.some(d => d.data()?.timer)) setTimeout(saveTimer, 0); synced = true; where = "連動中。同じコードの端末とウィジェットで、同じ記録が見られます。"; flush(); } if (mine && book.get(day).done.some(id => !menu.some(m => m.id === id))) { open_(day); mine = false; } if (mine) { load(); stars.forEach(s => { s.paint = done.has(s.m.id) ? s.paint || .01 : 0; }); if (document.activeElement !== $("#memo")) $("#memo").value = book.get(day).memo; settle(); show(true); } if (!$("#log").hidden) { history_(); study(); } if (!$("#rec").hidden) recs(); if (!$("#shelf").hidden) racks(); if (!$("#hw").hidden) homework(); badge(); littleJar(); hang(); post(); if (!mine) show(); }, () => {});
+    col.onSnapshot(q => { let mine = false; for (const d of q.docs) { if (d.data()?.timer) { const o = d.data(); if (+o.at > (timer?.at ?? 0)) { timer = timer_(o); saveTimer(false); } else if (timer && +o.at < timer.at) saveTimer(); continue; } const z = work_(d.data()); if (z) { const h = works.get(z.hw); if (!h || (h.dirty ? h.at <= z.at : h.at < z.at)) works.set(z.hw, { ...z, dirty: false }); continue; } const k = sky_(d.data()); if (k) { const h = skies.get(k.week); if (!h || (h.dirty ? h.at <= k.at : h.at < k.at)) skies.set(k.week, { ...k, dirty: false }); continue; } const e = clean(d.data()); if (!e) continue; const h = book.get(e.day); if (h && (h.dirty ? h.at > e.at : h.at >= e.at)) continue; book.set(e.day, { ...e, dirty: false }); if (e.day === day) mine = true; } shelve(); if (!q.metadata?.fromCache) { if (!synced && timer && !q.docs.some(d => d.data()?.timer)) setTimeout(saveTimer, 0); synced = true; where = "連動中。同じコードの端末とウィジェットで、同じ記録が見られます。"; flush(); } if (mine && book.get(day).done.some(id => !menu.some(m => m.id === id))) { open_(day); mine = false; } if (mine) { load(); stars.forEach(s => { s.paint = done.has(s.m.id) ? s.paint || .01 : 0; }); if (document.activeElement !== $("#memo")) $("#memo").value = book.get(day).memo; settle(); show(true); } if (!$("#log").hidden) { history_(); study(); } if (!$("#rec").hidden) recs(); if (!$("#shelf").hidden) racks(); if (!$("#hw").hidden) homework(); badge(); littleJar(); hang(); post(); if (!mine) show(); tie(); }, () => {});
   } catch {}
 }
 
@@ -338,7 +338,7 @@ function fit() {
 function loop(t) { if (!$("#log").hidden || !$("#shelf").hidden || !$("#hw").hidden) { last = t; requestAnimationFrame(loop); return; } let dt = Math.min(.05, (t - last) / 1000 || .016); last = t; lapse = dt; for (let i = 0; i < 2; i++) step(dt / 2); paint(); requestAnimationFrame(loop); }
 // ---- shards: 1 for each finished item. Nothing extra is stored: jars, ranks and figures all come from the record
 const monday = d => d - (partsOf(d).weekday + 6) % 7, WEEK0 = monday(today()), FIG0 = monday(EPOCH), isWide = () => innerWidth >= 760;
-const subjectOf = m => /地理|文化|日本史|世界史|歴史/.test(m.name) ? "other" : /数学|数[ⅠⅡⅢABC1-3I]|算数|計算|確率|図形|関数|積分|微分|ベクトル/.test(m.name) ? "math" : /英|単語|リスニング|TOEIC/i.test(m.name) && !/古/.test(m.name) ? "eng" : /理科|理系|物理|化学|生物|地学|力学|電磁|有機|無機/.test(m.name) ? "sci" : "other";
+const subjectOf = m => m.k ? m.k : /地理|文化|日本史|世界史|歴史/.test(m.name) ? "other" : /数学|数[ⅠⅡⅢABC1-3I]|算数|計算|確率|図形|関数|積分|微分|ベクトル/.test(m.name) ? "math" : /英|単語|リスニング|TOEIC/i.test(m.name) && !/古/.test(m.name) ? "eng" : /理科|理系|物理|化学|生物|地学|力学|電磁|有機|無機/.test(m.name) ? "sci" : "other";
 const hoursOf = t => { const h = /([\d.]+)h/.exec(t), m = /(\d+)(?:〜(\d+))?分/.exec(t); return h ? +h[1] : m ? (+m[1] + +(m[2] ?? m[1])) / 120 : .6; };
 // what a shard looks like: by the item, for math and science by the week's topic too, another one each day
 const POOLS = {
@@ -558,7 +558,7 @@ function flights(dt) { for (const f of flying) f.t += dt * 1.25; const done_ = f
 function hang() { const w = [...skies.values()].filter(s => s.poured && s.week <= day && shardsOf(s.week, s.week + 6).length).sort((a, b) => b.week - a.week)[0]?.week; backdrop = null; if (w === undefined) return; const k = document.createElement("canvas"), S = 38, x = easel(k, S * 3.6, S * 3.6); figure(x, w, S * 1.8, S * 1.8, S); backdrop = { k, S: S * 3.6 }; }
 
 // ---- the shelf
-const TESTS = [];
+const testsOf = p => (p.t ?? []).map(q => [...q.slice(0, 6), q[6] ? { test: n => n.includes(q[6]) } : undefined]); let TESTS = testsOf(plan_);
 const over = w => { const n = new Date(); return w + 6 < today() || (w + 6 === today() && (n.getHours() >= 18 || n.getHours() < 4)); }, md = d => { const p = partsOf(d); return p.month + "/" + p.n; };
 let show_ = null, frame_ = 0;
 function pick(kind, at) {
@@ -593,7 +593,7 @@ function scene(dt) {
 function pour() { if (show_.kind === "test") { show_.mode = "pour"; show_.t = 0; $("#pour").hidden = true; return; } skies.set(show_.at, { week: show_.at, poured: true, name: skies.get(show_.at)?.name ?? "", at: Date.now(), dirty: true }); shelve(); flush(); hang(); show_.t = 0; $("#pour").hidden = true; if (still) { show_.mode = "sky"; show_.line = 1; words(); racks(); } else show_.mode = "pour"; }
 function racks() {
   const now = monday(today()), first = Math.min(WEEK0, ...[...book.keys()].map(monday)), last = now + 3 * 7, cell = (w, h, html, attr, cls = "") => `<button ${attr} class="${cls}"><canvas data-w="${w}" data-h="${h}"></canvas>${html}</button>`, weeks = []; for (let w = first; w <= last; w += 7) weeks.push(w);
-  $("#tests").innerHTML = TESTS.map((T, i) => cell(74, 96, `<span>${T[0]}</span>`, `data-t="${i}"`)).join("");
+  $("#testh").hidden = $("#tests").hidden = !TESTS.length; $("#tests").innerHTML = TESTS.map((T, i) => cell(74, 96, `<span>${T[0]}</span>`, `data-t="${i}"`)).join("");
   $("#weeks").innerHTML = weeks.map(w => w > now ? `<div><canvas data-w="74" data-h="96"></canvas><span>${md(w)}〜</span></div>` : cell(74, 96, `<span>${skies.get(w)?.poured ? esc(nameOf(w)) : w === now ? "今週" : md(w) + "〜"}</span>`, `data-k="${w}"`, w === now ? "nw" : "")).join("");
   const jar_ = (x, list, cork, faint) => { x.globalAlpha = faint ? .28 : 1; trio(x, list, 6, 36, 17, 40, 6.5, cork); }, one_ = (x, T) => { const two = T[4].length > 1, w = two ? 26 : 44; T[4].forEach((k, i) => { const u = two ? 7 + i * 34 : 15, G_ = GLASSES[k], h = two ? 52 : 50; new Heap(shardsOf(T[2], T[3], [k], T[6]).slice(-70), w, h, true, two ? 1.3 : 1.25, G_.R).paint(x, u, 34); glassJar(x, u, 34, w, h, T[1] > today(), null, G_); }); };
   document.querySelectorAll("#tests canvas").forEach((k, i) => { const T = TESTS[i]; one_(easel(k, 74, 96), T); });
@@ -636,6 +636,8 @@ function finish(m, on) {
   if (m.ends?.length) { shelve(); flush(); badge(); littleJar(); }
 }
 
+// ウィジェットで終えた項目の宿題も、終わったことにする
+function tie() { let some = false; for (const e of book.values()) if (e.day > today() - 9) for (const m of menuOf(e.day)) if (m.ends && e.done.includes(m.id)) for (const id of m.ends) { const w = works.get(id); if (!w || w.gone) continue; const due = w.weekly && w.due < e.day ? w.due + Math.ceil((e.day - w.due) / 7) * 7 : w.due; if (w.ticks[due]) continue; works.set(id, { ...w, ticks: { ...w.ticks, [due]: e.day }, at: Date.now(), dirty: true }); some = true; } if (some) { shelve(); flush(); badge(); littleJar(); } }
 function open_(d) {
   day = d; menu = menuFor(d); look = lookOf(d); load(); G.tilt = look.form.tilt; G.flat = look.form.flat; bloom.t = 0; turn.a = 0; turn.v = still ? 0 : 1.6 * look.back; bits = [];
   const st = document.documentElement.style, t = look.paint.tones; for (const [k, v] of [["--bg", look.paint.ground], ["--sun", t[2]], ["--edge", t[3]], ["--paper", t[10]], ["--rim", t[6]]]) st.setProperty(k, v);
@@ -649,9 +651,9 @@ function mini(k, d, share) {
 }
 // ---- how much: hours come from the time planned for each finished item; a day can be corrected by hand
 const KINDS = [["math", "数学", "#5F9BF5"], ["eng", "英語", "#FFC94D"], ["sci", "理科", "#35B08C"], ["class", "授業", "#C98BF0"], ["other", "ほか", "#C9D0E6"]];
-const hrs = m => { if (m.real) return m.real / 60; const t = m.time ?? ""; return /\dh|\d分/.test(t) ? hoursOf(t) : t === "精読" ? .25 : t === "朝" ? .75 : t === "内職" ? 1 : .5; };
-const sumOf = (list, adj = 0) => { const o = { math: 0, eng: 0, sci: 0, class: 0, other: 0 }; for (const m of list) { const k = /塾|授業|予備校/.test(m.name) ? "class" : subjectOf(m); o[k in o ? k : "other"] += hrs(m); } const all = KINDS.reduce((n, [k]) => n + o[k], 0), own = all - o.class, want = Math.max(0, own + adj); if (own > 0) for (const k of ["math", "eng", "sci", "other"]) o[k] *= want / own; else if (want) o.other = want; o.all = want + o.class; return o; };
-const itemOf = (e, plan, id) => e.items.find(m => m.id === id) ?? plan.find(m => m.id === id);
+const hrs = m => { if (m.real) return m.real / 60; if (m.h) return m.h; const t = m.time ?? ""; return /\dh|\d分/.test(t) ? hoursOf(t) : t === "精読" ? .25 : t === "朝" ? .75 : t === "内職" ? 1 : .5; };
+const sumOf = (list, adj = 0) => { const o = { math: 0, eng: 0, sci: 0, class: 0, other: 0 }; for (const m of list) { const k = m.c || /塾|授業|予備校/.test(m.name) ? "class" : subjectOf(m); o[k in o ? k : "other"] += hrs(m); } const all = KINDS.reduce((n, [k]) => n + o[k], 0), own = all - o.class, want = Math.max(0, own + adj); if (own > 0) for (const k of ["math", "eng", "sci", "other"]) o[k] *= want / own; else if (want) o.other = want; o.all = want + o.class; return o; };
+const itemOf = (e, plan, id) => plan.find(m => m.id === id) ?? e.items.find(m => m.id === id);
 const ticked = (e, plan) => sumOf([...new Set([...e.done, ...Object.keys(e.real ?? {})])].map(id => { const m = itemOf(e, plan, id); return m && { ...m, real: e.real?.[id] }; }).filter(Boolean), e.adj ?? 0);
 const studied = d => { const e = book.get(d); if (!e) return sumOf([]); const plan = menuOf(d); const o = ticked(e, plan); o.own = o.all - o.class; for (const f of e.free ?? []) { o[f.kind] += f.min / 60; o.all += f.min / 60; } return o; };
 const addUp = list => list.reduce((q, o) => { for (const k in o) q[k] = (q[k] ?? 0) + o[k]; return q; }, { math: 0, eng: 0, sci: 0, class: 0, other: 0, all: 0 });
@@ -791,7 +793,7 @@ const start = o => { timer = timer_({ ...o, day: today(), from: Date.now(), held
 const hold = () => { if (timer.from) { timer = { ...timer, held: spent(), from: 0, at: Date.now() }; saveTimer(); } };
 let grown = -1, grownKind = "";
 function focus() {
-  if ($("#focus").hidden || !running()) return; const h = studied(timer.day).all + spent() / 3600000, n = Math.min(14, Math.floor(h)), kind = timer.id ? subjectOf({ id: timer.id, name: timer.name }) : timer.kind, color = colorOf(KINDS.some(q => q[0] === kind) ? kind : "other"), part = h - Math.floor(h);
+  if ($("#focus").hidden || !running()) return; const h = studied(timer.day).all + spent() / 3600000, n = Math.min(14, Math.floor(h)), kind = timer.id ? subjectOf(menuFor(timer.day).find(q => q.id === timer.id) ?? { id: timer.id, name: timer.name }) : timer.kind, color = colorOf(KINDS.some(q => q[0] === kind) ? kind : "other"), part = h - Math.floor(h);
   if (n !== grown || kind !== grownKind) { const was = grown; grown = n; grownKind = kind; $("#pane").innerHTML = `<svg viewBox="-6 -10 26 44" role="img" aria-label="${n ? ROOMS[n - 1] + "のある窓" : "まだ暗い窓"}"><rect x="-6" y="-10" width="26" height="44" fill="${n > 11 ? "#FFDF9A" : "#1B2766"}"/><rect width="14" height="28" fill="${n ? color : DARK}"/>${n ? room(0, 0, 14, 28, n - 1) : `<rect id="glow" x="0" width="14" fill="${color}"/>`}</svg>`; if (was >= 0 && n > was) { $("#pane").classList.remove("new"); void $("#pane").offsetWidth; $("#pane").classList.add("new"); } }
   if (!n) { $("#glow").setAttribute("y", 28 * (1 - part)); $("#glow").setAttribute("height", 28 * part); }
   $("#fcn").textContent = timer.name; $("#fct").textContent = ticker(spent()); $("#fcb").style.width = (n < 14 ? part * 100 : 100) + "%"; const left = Math.max(1, Math.ceil((1 - part) * 60 - .001)); $("#fcx").textContent = n < 14 ? `今日 ${hm(h)}。あと${left}分で「${ROOMS[n]}」` : `今日 ${hm(h)}。部屋は完成！`; $("#fcp").textContent = timer.from ? "一時停止" : "再開";
@@ -840,7 +842,8 @@ const refit = () => { if (document.activeElement !== $("#memo")) fit(); }; addEv
 const turnPage = () => { const t = today(); if (t !== seen) { const was = day === seen; seen = t; if (was) { clearTimeout(typing); open_(t); } } }; setInterval(turnPage, 60000); document.addEventListener("visibilitychange", () => { if (!document.hidden) { turnPage(); flush(); } });
 requestAnimationFrame(loop);
 $("#setup").addEventListener("click", () => { clearTimeout(typing); keep(); location.href = "menu.html"; });
-addEventListener("gx-plan", () => { plan_ = GX.plan(); open_(day); });
+addEventListener("gx-plan", () => { plan_ = GX.plan(); CLASSES = plan_.c ?? CLASS0; TESTS = testsOf(plan_); open_(day); tie(); });
+tie();
 addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
 if (!GX.own() && !book.size) { const b = document.createElement("a"); b.href = "menu.html"; b.id = "first"; b.textContent = "自分のメニューを決める"; $("#tools").after(b); }
 }
