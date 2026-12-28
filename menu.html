@@ -79,6 +79,7 @@ ol{padding-left:1.4em;margin:8px 0}li{margin:8px 0}li::marker{color:var(--sun);f
 <script>
 const $ = s => document.querySelector(s), NAMES = ["毎日", "日", "月", "火", "水", "木", "金", "土"];
 let full = GX.plan(), plan = GX.week(full).map(l => l.map(q => [...q])), dated = GX.daysOf(full), dd = Math.floor((Date.now() - 4 * 36e5 - new Date().getTimezoneOffset() * 6e4) / 864e5), at = Object.keys(dated).length ? "d" : 0, size = [342, 162], wait, db = GX.code() ? GX.store() : null, sending = 0;
+{ const d = Math.floor(+new URLSearchParams(location.search).get("d")); if (d > 20000 && d < 40000) { dd = d; at = "d"; } }
 const weekly = () => plan.map(l => l.map(q => [q[0].trim(), q[1].trim()]).filter(q => q[0])), clean = () => GX.build(weekly(), dated, full);
 const nice = d => { const t = new Date(d * 864e5); return `${t.getUTCMonth() + 1}/${t.getUTCDate()}(${"日月火水木金土"[t.getUTCDay()]})`; }, isoOf = d => new Date(d * 864e5).toISOString().slice(0, 10);
 const list = () => at === "d" ? dated[dd] ?? [...plan[0], ...plan[1 + new Date(dd * 864e5).getUTCDay()]].map(q => [q[0], q[1]]) : plan[at], change = f => { if (at === "d") dated[dd] = list(); f(list()); };
